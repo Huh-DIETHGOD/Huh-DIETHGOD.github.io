@@ -1,0 +1,296 @@
+/* 颜色与基础排版 */
+:root {
+  color-scheme: dark;
+  --cyan: rgb(0, 255, 255);
+  --paper: #f6f7f7;
+  --muted: #bec4c7;
+  --rule: #d8eeff36;
+  --side: clamp(32px, 5.6vw, 140px);
+  --inset: max(9vw, (100vw - 1520px)/2);
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  --zh: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --bar: clamp(75px, 10.5vh, 110px);
+}
+* { box-sizing: border-box }
+html { background: #090a0b; scroll-behavior: smooth; scrollbar-color: #475458 #0a0c0d; scrollbar-width: thin }
+body { margin: 0; color: var(--paper); font: 16px/1.6 var(--zh); -webkit-font-smoothing: antialiased }
+h1,h2,p { margin: 0 }
+a,button { font: inherit; color: inherit; background: none; text-decoration: none; border: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+a:focus-visible,button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 6px }
+a,button,.icon { transition: color .25s, background-color .25s, border-color .25s, transform .25s }
+a:hover,button:hover { color: var(--cyan) }
+::selection { background: var(--cyan); color: #030909 }
+[hidden], [hidden].ink-only { display: none !important }
+.symbols { width: 0; height: 0; position: absolute }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; flex-shrink: 0 }
+.back { transform: rotate(180deg) }
+.up { transform: rotate(-90deg) }
+
+/* 分层画卷。首图与长图由滚动位置控制，内容沿页面正常排布。 */
+.world,.sky,.shadow,.net,#embers { inset: 0; position: absolute; pointer-events: none; overflow: hidden }
+.world { position: fixed; height: 100vh; height: 100lvh; background: #090a0b }
+.sky,.body-art { will-change: transform, opacity }
+.panorama { position: absolute; width: 100%; height: 100% }
+.head,.body-art { display: block; position: absolute; width: 100%; height: 100%; filter: grayscale(1) }
+.head { object-fit: cover; object-position: 55% 55% }
+.body-art { opacity: 0; mask-image: linear-gradient(transparent, black 8%); max-width: none }
+.sky:after { content:""; position:absolute; inset:0;
+  background: radial-gradient(ellipse 23% 40% at 21% 54%,#08090ae6 14%,#08090a9c 48%,transparent 95%),linear-gradient(90deg,#03060863,transparent 55%),linear-gradient(#05060983,transparent 22%,transparent 76%,#0104069c) }
+[data-theme=moon] .sky:after { background: linear-gradient(90deg,transparent 38%,#05080ac7 95%),linear-gradient(#01040588,transparent 20%,transparent 67%,#0406098c) }
+.shadow { opacity: 0 }
+.shade-left { background: linear-gradient(100deg,#030607ee 3%,#05080bd6 34%,#07090a26 65%) }
+.shade-right { background: linear-gradient(260deg,#030607ee 3%,#05080bd6 34%,#07090a26 65%) }
+.shade-end { background: radial-gradient(ellipse farthest-side at 50% 40%, #05090bed 0%,#070a0c9c 56%,transparent), linear-gradient(#03060855 0%,transparent 78%,#040609a0 100%) }
+.net { opacity: .17; background: radial-gradient(#afdee680 .7px, transparent 1px) 0 0/17px 17px; mask-image: linear-gradient(110deg,#000, transparent 38%, transparent 84%,#000) }
+[data-theme=moon] .net { display: none }
+#astrolabe { position: absolute; color: #b2ffff; mix-blend-mode: screen; opacity: .66 }
+#astrolabe .dial { animation: orbit 140s linear infinite; transform-origin: center }
+@keyframes orbit { to { transform: rotate(360deg) } }
+
+/* 顶栏 */
+header { height: var(--bar); padding-inline: var(--side); z-index: 5; inset: 0 0 auto; position: fixed; display: flex; align-items: center; justify-content: space-between; transition: background .4s, height .35s }
+header.away { height: 76px; background: #080a0bd9; backdrop-filter: blur(16px); border-bottom: 1px solid #ffffff16 }
+.brand,.swap,nav,nav a,.link,.primary,.scroll,.actions,.mail,.counter,footer,footer a { display: flex; align-items: center }
+.brand { gap: 12px; font: 700 20px/1 Arial,sans-serif; letter-spacing: .14em; white-space: nowrap }
+.brand svg { width: 43px }
+nav { position: absolute; left: 50%; transform: translateX(-50%); gap: clamp(32px,4vw,78px) }
+nav a { font-size: 15px; letter-spacing: .13em; position: relative; height: 44px; text-shadow: 0 1px 10px #000; color: #e4e7ea }
+nav a:after { content:""; width: 16px; height: 2px; position: absolute; bottom: 0; left: calc(50% - 9px); background: var(--cyan); transform: scaleX(0); transition: transform .3s }
+nav a[aria-current] { color: var(--cyan) }
+nav a[aria-current]:after { transform: scaleX(1) }
+.swap { gap: 9px; border: 1px solid #c2f9ff61; border-radius: 4px; padding: 9px 16px; background: #070c10a6; font-size: 13px; letter-spacing: .09em; backdrop-filter: blur(10px) }
+.swap .icon { color: var(--cyan); width: 18px; height: 18px }
+.swap:hover { border-color: var(--cyan); background: #0b181c }
+#notice { position: fixed; top: calc(var(--bar) + 12px); left: 50%; transform: translate(-50%, -8px); opacity: 0; transition: opacity .25s, transform .25s; background: #0d1618f5; letter-spacing: .12em; font-size: 14px; color: var(--cyan); z-index: 9; padding: 10px 20px; border: 1px solid #29474a; border-radius: 3px; pointer-events: none }
+#notice.visible { opacity: 1; transform: translate(-50%, 0) }
+
+/* 墨龙 */
+section { min-height: 100vh; min-height: 100svh; padding: max(115px,12vh) var(--inset) 90px; display: flex; align-items: center; position: relative }
+.intro { position: relative }
+.eyebrow { display: flex; align-items: center; gap: 12px; color: var(--cyan); font: 500 13px/1.4 var(--mono); letter-spacing: .22em; margin-bottom: 23px }
+.eyebrow:before { content: ""; display: inline-block; width: 36px; height: 1px; background: var(--cyan) }
+.identity { position: relative; width: fit-content }
+h1 { font: 500 clamp(90px,10.8vw,185px)/1.14 "KaiTi","STKaiti",var(--serif); width: fit-content; letter-spacing: .04em }
+.seal { position: absolute; top: 10%; left: calc(100% + 8px); writing-mode: vertical-rl; border: 1.5px solid var(--cyan); border-radius: 3px; padding: 4px 3px 3px; font: 600 clamp(15px,1.16vw,22px)/1 KaiTi,STKaiti,serif; color: var(--cyan); letter-spacing: .07em; transform: rotate(4deg) }
+.bio { margin-top: clamp(20px,3.6vh,42px) }
+.role { display: flex; align-items: center; font-weight: 500; font-size: clamp(19px,1.55vw,28px); letter-spacing: .12em; line-height: 1.6 }
+.role i { width: 1px; height: .86em; margin: 0 .95em; background: var(--cyan); transform: skewX(-22deg) }
+.line { color: var(--muted); margin-top: 12px; font-size: clamp(14px,1.08vw,20px); letter-spacing: .11em }
+.actions { gap: 40px; margin-top: clamp(34px,5vh,66px) }
+.primary,.link { font-weight: 500; font-size: 15px; letter-spacing: .1em; justify-content: center; width: fit-content; white-space: nowrap }
+.primary { background: var(--cyan); color: #001313; gap: 23px; padding: 0 28px; min-height: 52px; font-weight: 650; clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px)) }
+.primary:hover { color: #011011; background: #93ffff; transform: translateY(-2px) }
+.primary:hover .icon { transform: translateX(4px) }
+.link { gap: 13px; padding: 12px 0 }
+.link .icon { color: var(--cyan); width: 16px; height: 16px }
+.link:hover .icon { transform: translate(2px,-2px) }
+.scroll,.counter { position: absolute; bottom: clamp(27px,5vh,76px); text-shadow: 0 1px 7px #000; height: 28px; color: #d7e0e3; font-size: 12px; letter-spacing: .14em; gap: 14px; z-index: 1 }
+.mouse { width: 16px; height: 25px; border: 1px solid #dfebefcc; display: grid; justify-items: center; padding-top: 5px; border-radius: 10px }
+.mouse:before { content:""; background: var(--cyan); border-radius: 1px; width: 2px; height: 5px; animation: scroll 2.4s infinite }
+@keyframes scroll { 0%,100% { opacity: 0 } 25% { opacity: 1; transform: translateY(0) } 80% { opacity: 0; transform: translateY(8px) } }
+.thread { width: 36px; height: 1px; background: #afc3c97d }
+.scroll-en { letter-spacing: .2em; font: 11px var(--mono); color: #afbbbf }
+.counter { position: fixed; right: var(--side); font: 13px var(--mono); pointer-events: none; color: #d5dee0 }
+.track { background: #d6e2ef69; width: 88px; height: 2px }
+.track span { display: block; height: 100%; transform-origin: left; background: var(--cyan); transform: scaleX(.25) }
+#current { color: var(--cyan); font-size: 16px }
+
+/* 望月 */
+[data-theme=moon] { --inset: max(11vw, (100vw - 1420px)/2) }
+[data-theme=moon] nav { position: static; transform: none; margin-left: auto; margin-right: 5vw; gap: 3.5vw }
+[data-theme=moon] .swap { border-radius: 25px }
+[data-theme=moon] .head { object-position: 29% 40% }
+[data-theme=moon] #home { justify-content: flex-end; padding-right: 16vw }
+[data-theme=moon] .intro { display: flex; flex-direction: column; align-items: center }
+[data-theme=moon] .identity { display: flex; flex-direction: row-reverse; gap: clamp(28px,3vw,65px); align-items: center }
+[data-theme=moon] h1 { writing-mode: vertical-rl; text-orientation: upright; font: 400 clamp(96px,min(8.8vw,14.6vh),152px)/1 Georgia,"Times New Roman",var(--serif); letter-spacing: -.14em; margin-bottom: .14em }
+[data-theme=moon] h1::first-letter { letter-spacing: -.4em }
+[data-theme=moon] .bio { writing-mode: vertical-rl; margin: 0; display:flex; flex-direction: column; align-items: center; gap: 16px; font-family: var(--serif) }
+[data-theme=moon] .role { font-size: clamp(17px,min(1.4vw,2.6vh),26px); letter-spacing: .2em }
+[data-theme=moon] .role i { height: 1px; width: 1em; margin: .7em 0; transform: none }
+[data-theme=moon] .line { margin: 0; font-family: var(--zh); font-size: clamp(14px,min(1.06vw,2vh),19px); letter-spacing: .22em; color: #c8d1d2 }
+[data-theme=moon] .seal { top: auto; left: auto; bottom: 3%; right: -28px; transform: none }
+.inscription { writing-mode: vertical-rl; color: var(--cyan); font: 13px var(--mono); letter-spacing: .31em; display: flex; align-items: center; gap: 18px }
+.inscription:before,.inscription:after { content:""; height: 50px; width: 1px; background: #9cd5d56b }
+[data-theme=moon] .actions { margin-top: 7vh; gap: 32px }
+[data-theme=moon] .primary { clip-path: none; border-radius: 40px; min-height: 48px; font-weight: 500 }
+[data-theme=moon] .actions .icon { transform: rotate(90deg) }
+[data-theme=moon] .actions .link .icon { transform: none }
+[data-theme=moon] .scroll { left: var(--side) }
+[data-theme=moon] .brand { text-shadow: 0 1px 12px #000 }
+[data-theme=moon] .eyebrow:before { width: 7px; height: 7px; transform: rotate(45deg) }
+
+/* 项目、关于和联系 */
+.column { width: min(41vw,635px) }
+#about .column,[data-theme=moon] #work .column { margin-left:auto }
+[data-theme=moon] #about .column { margin-left: 0 }
+h2 { font: 600 clamp(40px,4.3vw,74px)/1.25 var(--serif); letter-spacing: .12em }
+.works { margin-top: clamp(26px, 4.8vh, 64px); border-top: 1px solid var(--rule) }
+.work { width: 100%; display: flex; align-items: center; text-align: left; gap: 6%; border-bottom: 1px solid var(--rule); padding: clamp(14px,2.1vh,30px) 0 }
+.work canvas { display: block; width: 28%; aspect-ratio: 1.85; object-fit: cover; border: 1px solid #ffffff24; border-radius: 2px }
+.work strong { font-size: clamp(18px,1.4vw,26px); letter-spacing: .14em; font-weight: 500 }
+.work small { color: var(--muted); font: 12px/1.6 var(--zh); display: block; letter-spacing: .08em; margin-top: 3px }
+.work .icon { margin-left: auto; margin-right: 5px; color: var(--cyan) }
+.work:hover .icon { transform: translate(4px,-4px) }
+.work:hover { border-bottom-color: var(--cyan) }
+.dismiss { border: 1px solid var(--rule); border-radius: 50%; width: 42px; height: 42px; color: var(--cyan); display: grid; place-items: center }
+.dismiss:hover { border-color: var(--cyan) }
+.about-title { margin: 5vh 0 16px; font: 500 clamp(21px,1.85vw,31px) var(--zh); letter-spacing: .05em }
+.text { line-height: 2.15; color: #d5dbdd; width: min(100%,30em); font-size: clamp(15px,1.1vw,20px); letter-spacing: .045em }
+.skills { margin: 32px 0; border-top: 1px solid var(--rule); padding-top: 22px; font-size: 14px; color: var(--cyan); letter-spacing: .06em }
+#contact { justify-content: center; text-align: center }
+#contact .column { width: auto; margin-bottom: 10vh }
+#contact .eyebrow { justify-content: center }
+#contact .eyebrow:before { display: none }
+#contact .text { margin: 23px auto 34px }
+.mail { justify-content: center; gap: 24px }
+#email { letter-spacing: .03em; font-family: var(--mono); font-weight: 600 }
+#github { margin: 20px auto 0 }
+#copy-email { font-size: 14px; gap: 8px }
+footer { position: absolute; left: var(--side); bottom: 4vh; gap: 32px; font: 12px var(--mono); letter-spacing: .1em }
+footer a { gap: 10px; font: 13px var(--zh); color: var(--cyan); height: 44px }
+footer .icon { height: 16px }
+dialog { width: min(820px,90vw); padding: 0; border: 1px solid #ffffff40; color: var(--paper); background: #0b1012; border-radius: 5px; box-shadow: 0 20px 70px #0006 }
+dialog::backdrop { background: #04080bd9; backdrop-filter: blur(8px) }
+body:has(dialog[open]) { overflow: hidden }
+.piece-titlebar,.piece-titlebar>div { display: flex; align-items: center; justify-content: space-between; gap: 18px }
+.piece-titlebar { padding: 20px 25px }
+.piece-index { color: var(--cyan); font: 15px var(--mono) }
+#piece-title { font-size: 24px; line-height: 1.25 }
+#piece { display: block; width: 100%; height:auto;aspect-ratio:2.5 }
+#piece-info { padding: 22px 25px; color: var(--muted); font-size: 14px; letter-spacing: .07em }
+
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
+  .head { object-position: 38% 50% }
+  [data-theme=moon] #home { padding-right: 10vw }
+  [data-theme=moon] .head { object-position: 36% 50% }
+  [data-theme=moon] .sky:after { background: linear-gradient(90deg,transparent 30%,#05080ac7 67%),linear-gradient(#010405c7,transparent 14%,transparent 80%,#040609d9) }
+  [data-theme=moon] .role { font-family: var(--zh) }
+  .column { width: 49vw }
+}
+@media (max-width: 760px) {
+  :root,[data-theme=moon] { --side: 6vw; --inset: 8vw; --bar: 66px }
+  header,header.away { height: var(--bar); padding: 0 var(--side); background: linear-gradient(#040609ca,transparent); border: none }
+  header.away { background: #050809b8 }
+  nav,[data-theme=moon] nav { margin: 0; position: fixed; left: 50%; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: #090c0efa; border: 1px solid #c5dee638; box-shadow: 0 6px 28px #0005; gap: 0; width: min(86vw,380px); justify-content: space-around; border-radius: 26px; padding: 0 7px }
+  header.away { backdrop-filter: none }
+  nav a { font-size: 14px; justify-content: center; height: 46px; flex: 1; letter-spacing: .06em }
+  nav a:after { bottom: 5px; width: 10px; left: calc(50% - 5px); height: 1px }
+  .brand { gap: 7px; font-size: 15px }
+  .brand svg { width: 33px }
+  .swap { padding: 7px 12px; font-size: 12px; gap: 7px }
+  .swap .icon { width: 15px; height: 15px }
+  section { min-height: max(100svh,680px); padding: 95px var(--inset) 105px }
+  #home,[data-theme=moon] #home { flex-direction: column; justify-content: flex-end; align-items: flex-start; padding-bottom: max(108px,14svh) }
+  .world { height: 100svh }
+  .sky { background: #080a0b }
+  .panorama { height: 62svh; min-height: 405px; mask-image: linear-gradient(black 53%, transparent 100%) }
+  .head { object-position: 74% center }
+  .sky:after { background: linear-gradient(20deg,#080a0b 29%,transparent 68%) }
+  .intro { width: 100% }
+  .eyebrow { font-size: 11px; gap: 9px; margin-bottom: 16px }
+  .eyebrow:before { width: 24px }
+  h1 { font-size: 84px }
+  .seal { font-size: 12px; padding: 3px 2px; left: min(55vw,25svh); top: 7% }
+  .bio { margin-top: 21px }
+  .role { font-size: 17px; letter-spacing: .06em }
+  .line { margin-top: 7px; font-size: 13px; letter-spacing: .055em }
+  .actions { gap: 30px; margin-top: 25px }
+  .primary { font-size: 14px; min-height: 46px; padding: 0 22px; gap: 16px }
+  .link { font-size: 14px }
+  .scroll,.counter { display: none }
+  [data-theme=moon] .head { object-position: 23% 50% }
+  [data-theme=moon] .panorama { height: 66svh }
+  [data-theme=moon] .sky:after { background: linear-gradient(337deg,#080a0b 31%,transparent 64%) }
+  [data-theme=moon] #home { padding-right: var(--inset); padding-bottom: max(105px,13svh); align-items: flex-end }
+  [data-theme=moon] .intro { width: auto }
+  [data-theme=moon] h1 { font-size: clamp(66px,min(9.7svh,20vw),95px) }
+  [data-theme=moon] .seal { right: -18px; left:auto }
+  [data-theme=moon] .identity { gap: 22px }
+  [data-theme=moon] .role { font: 500 15px var(--zh); letter-spacing: .14em }
+  [data-theme=moon] .line { font-size: 12px; letter-spacing: .13em }
+  [data-theme=moon] .bio { gap: 10px }
+  [data-theme=moon] .actions { gap: 24px; margin-top: 4svh }
+  [data-theme=moon] .primary { min-height: 45px }
+  .inscription { font-size: 10px; gap: 13px }
+  .inscription:before,.inscription:after { height: 33px }
+  .column { width: 100% }
+  .shade-left,.shade-right { background: linear-gradient(#03070aa3, #0306094f 18%,#040609bb 43%,#040608cb 75%,#04070a77) }
+  .column,.intro { text-shadow: 0 1px 9px #000a }
+  .primary { text-shadow: none }
+  .shade-end { background: radial-gradient(ellipse at 50% 47%, #030709ef 4%,#030709aa 46%,#05080911 77%) }
+  #work,#about { align-items: flex-end; padding-bottom: max(105px,15svh) }
+  #about { padding-bottom: max(110px,18svh) }
+  h2 { font-size: 38px }
+  .works { margin-top: 25px }
+  .work { padding: 17px 0; gap: 18px }
+  .work canvas { width: 33% }
+  .work strong { font-size: 17px }
+  .work small { font-size: 11px }
+  .about-title { margin: 25px 0 12px }
+  .skills { font-size: 13px; margin: 18px 0; padding-top: 18px; letter-spacing: 0 }
+  .text { font-size: 14px; line-height: 2 }
+  .mail { gap: 16px; flex-wrap: wrap }
+  #email { font-size: 13px; padding: 0 16px; gap: 10px; max-width: 100%; white-space: normal; overflow-wrap: anywhere }
+  #contact .column { margin: 0 }
+  footer { width: 100%; padding: 0 var(--side); left: 0; bottom: max(74px,calc(65px + env(safe-area-inset-bottom))); justify-content: space-between; gap: 0; text-shadow: 0 1px 5px #000 }
+  #copy-email { font-size: 13px }
+  #piece-title { font-size:17px;letter-spacing:0 } .dismiss { flex-shrink:0 }
+}
+@media (max-height: 660px) and (min-width: 761px) {
+  :root { --bar: 66px }
+  header.away { height: 60px }
+  section { padding-block: 84px 75px; min-height: max(550px,100vh) }
+  .eyebrow { margin-bottom: 15px }
+  .bio { margin-top: 15px }
+  .actions { margin-top: 24px }
+  .scroll,.counter { bottom: 16px }
+  .work { padding: 10px 0 }
+  .work canvas { width: 24% }
+  .works { margin-top: 20px }
+  [data-theme=moon] .actions { margin-top: 24px }
+  [data-theme=moon] h1 { font-size: 15vh }
+  [data-theme=moon] .role { font-size: 15px }
+  [data-theme=moon] .line { font-size: 13px }
+  [data-theme=moon] #home { padding-right: 12vw }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *,*:before,*:after { animation: none !important; transition: none !important }
+}
+
+
+/* Ultimate Tech 标识试用 */
+#swimmer { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+.brand img { display:block; width:clamp(175px,15vw,245px); filter:drop-shadow(0 1px 8px #0009) }
+header { background: linear-gradient(#080a0bc7,transparent) }
+.tools { display:flex; gap:12px; position:relative; align-items:center }
+#freeze { width:40px; height:40px; justify-content:center; padding:0; color:var(--cyan) }
+#logo-list { position:absolute; top:calc(100% + 13px); right:0; display:grid; grid-template-columns:repeat(5,1fr); width:min(500px,90vw); padding:10px; gap:5px; background:#0a0e11f9; box-shadow:0 12px 36px #0009; border:1px solid #c1fbff38; border-radius:13px }
+#logo-list button { display:grid; justify-items:center; gap:12px; border:1px solid transparent; border-radius:8px; padding:12px 0; font-size:13px }
+#logo-list button:hover { background:#ffffff0b }
+#logo-list img { width:52px }
+#logo-list button[aria-pressed=true] { border-color:var(--cyan); color:var(--cyan); background:#00ffff09 }
+.paused #astrolabe .dial,.paused .mouse:before { animation-play-state:paused }
+[data-theme=moon] #home { padding-right:15vw }
+@media(max-width:980px) { [data-theme=moon] nav { gap:2.7vw; margin-right:3vw } }
+@media(max-width:760px) {
+  [data-theme=moon] nav { gap:0; margin:0 }
+  .brand img { width:clamp(126px,38vw,182px) }
+  .tools { gap:7px }
+  #logo-list { width:88vw; padding:6px; gap:1px }
+  #logo-list button { font-size:11px; gap:7px }
+  #logo-list img { width:10vw; max-width:50px }
+  #freeze { width:35px; height:35px }
+  [data-theme=moon] #home { padding-right:var(--inset) }
+  #swimmer { mask-image:linear-gradient(black 0%,black 32%,#0006 60%,#0004 83%,#0008) }
+}
+@media(max-width:365px) { #choose {padding-inline:10px} #choose .icon {display:none} }
+@media(min-width:761px) and (max-aspect-ratio:6/5) { [data-theme=moon] #home { padding-right:10vw } }
+
+#about .text { margin-bottom: 26px }
+.work { gap: 4%; min-height:100px }
+.work strong { font-size:clamp(15px,1.48vw,24px);letter-spacing:.035em }
+.work canvas { width:30%;flex-shrink:0;aspect-ratio:1.65 }
+@media(max-width:420px){.work canvas{width:24%}.work strong{font-size:14px;letter-spacing:0}.work .icon{width:15px;margin-right:0}}
